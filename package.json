@@ -1,0 +1,73 @@
+{
+  "name": "tabby-cmdpad",
+  "version": "0.2.20",
+  "description": "Multi-line command editor for Tabby SSH terminals. One-click execute to the current terminal, or broadcast to all SSH terminals. Button injected next to Reconnect via TerminalDecorator.",
+  "main": "dist/index.js",
+  "keywords": [
+    "tabby-plugin",
+    "cmdpad",
+    "command",
+    "commands",
+    "multi-line",
+    "ssh",
+    "terminal",
+    "broadcast",
+    "execute",
+    "editor",
+    "beta",
+    "version",
+    "测试"
+  ],
+  "tabbyPlugin": {
+    "name": "CmdPad",
+    "description": "Multi-line command editor with one-click execute & broadcast",
+    "author": "Mistar-jpg"
+  },
+  "author": "Mistar-jpg",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mistar-jpg/tabby-cmdpad.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Mistar-jpg/tabby-cmdpad/issues"
+  },
+  "homepage": "https://github.com/Mistar-jpg/tabby-cmdpad#readme",
+  "files": [
+    "dist",
+    "package.json",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@angular/animations": "^15",
+    "@angular/common": "^15",
+    "@angular/core": "^15",
+    "@angular/forms": "^15",
+    "@angular/platform-browser": "^15",
+    "@ng-bootstrap/ng-bootstrap": "^14",
+    "rxjs": "^7",
+    "tabby-core": "*",
+    "tabby-settings": "*",
+    "tabby-terminal": "*"
+  },
+  "devDependencies": {
+    "@angular/animations": "^15",
+    "@angular/common": "^15",
+    "@angular/core": "^15",
+    "@angular/forms": "^15",
+    "@angular/platform-browser": "^15",
+    "@ng-bootstrap/ng-bootstrap": "^14",
+    "rxjs": "^7",
+    "tabby-core": "1.0.231-nightly.0",
+    "tabby-settings": "1.0.231-nightly.0",
+    "tabby-terminal": "1.0.231-nightly.0",
+    "typescript": "^5",
+    "ts-loader": "^9",
+    "webpack": "^5",
+    "webpack-cli": "^5"
+  },
+  "scripts": {
+    "build": "webpack --mode production",
+    "watch": "webpack --mode development --watch"
+  }
+}
