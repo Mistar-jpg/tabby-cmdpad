@@ -13,11 +13,11 @@ Tabby 插件:在 **SSH 终端**的 toolbar(Reconnect 那一行)注入一个 **Cm
 
 **使用本插件即表示你已阅读并接受上述条款。**
 
-## 开发说明 / Development Note
+## 关于 AI 编程 / About AI
 
-本插件的代码由 **AI 编程(人工智能)辅助开发** —— 基于大语言模型生成、迭代与调试,并经过人工审查与实际使用验证。源码、配置与发布流程均以当前仓库为准。
+**中文：** 本插件的代码由 Claude Code（AI 编程助手）辅助实现，并经过人工实际运行验证。请在使用前自行审查代码。
 
-The code of this plugin was developed with **AI-assisted programming** — generated, iterated, and debugged with the help of a large language model, then reviewed and verified through real-world usage. The source, configuration, and release workflow follow this repository as the source of truth.
+**English:** This plugin's code was developed with the assistance of Claude Code (an AI coding assistant), and has been manually verified in real usage. Please review the code yourself before using it.
 
 ## 核心特性
 
