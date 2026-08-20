@@ -13,6 +13,12 @@ Tabby 插件:在 **SSH 终端**的 toolbar(Reconnect 那一行)注入一个 **Cm
 
 **使用本插件即表示你已阅读并接受上述条款。**
 
+## 开发说明 / Development Note
+
+本插件的代码由 **AI 编程(人工智能)辅助开发** —— 基于大语言模型生成、迭代与调试,并经过人工审查与实际使用验证。源码、配置与发布流程均以当前仓库为准。
+
+The code of this plugin was developed with **AI-assisted programming** — generated, iterated, and debugged with the help of a large language model, then reviewed and verified through real-world usage. The source, configuration, and release workflow follow this repository as the source of truth.
+
 ## 核心特性
 
 - **仅 SSH 会话显示**按钮(本地 shell / 串口 / telnet 不显示)。
