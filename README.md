@@ -15,9 +15,9 @@ Tabby 插件:在 **SSH 终端**的 toolbar(Reconnect 那一行)注入一个 **Cm
 
 ## 关于 AI 编程 / About AI
 
-**中文：** 本插件的代码由 Claude Code（AI 编程助手）辅助实现，并经过人工实际运行验证。请在使用前自行审查代码。
+**中文：** 本插件的代码由 AI 编程助手 辅助实现，并经过人工实际运行验证。请在使用前自行审查代码。
 
-**English:** This plugin's code was developed with the assistance of Claude Code (an AI coding assistant), and has been manually verified in real usage. Please review the code yourself before using it.
+**English:** This plugin's code was developed with the assistance of AI coding assistant, and has been manually verified in real usage. Please review the code yourself before using it.
 
 ## 核心特性
 
