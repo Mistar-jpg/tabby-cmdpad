@@ -1,6 +1,6 @@
 {
   "name": "tabby-cmdpad",
-  "version": "0.2.21",
+  "version": "0.3.0",
   "description": "Multi-line command editor for Tabby SSH terminals. One-click execute to the current terminal, or broadcast to all SSH terminals. Button injected next to Reconnect via TerminalDecorator.",
   "main": "dist/index.js",
   "keywords": [

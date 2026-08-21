@@ -174,6 +174,96 @@ const SIZE_RETRY_MS = 50
         }
         .cmdpad-float textarea::-webkit-scrollbar-thumb:hover,
         .cmdpad-float .modal-content::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+        /* 广播时的 exclude:下拉选择 + 已选 chips */
+        .cmdpad-exclude {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: auto;   /* 确保不被面板的 pointer-events:none 影响 */
+        }
+        .cmdpad-exclude-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #262626;
+            color: #e6e6e6;
+            border: 1px solid #5a7d68;
+            border-radius: 4px;
+            padding: 5px 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .cmdpad-exclude-trigger:hover { border-color: #7fa68e; }
+        .cmdpad-exclude-caret { color: #aaa; font-size: 10px; }
+        .cmdpad-exclude-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            max-height: 90px;
+            overflow-y: auto;
+        }
+        .cmdpad-exclude-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid #e0533d;
+            border-radius: 4px;
+            background: rgba(224, 83, 61, .15);
+            color: #f3b8ae;
+            padding: 1px 6px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .cmdpad-exclude-chip:hover { background: rgba(224, 83, 61, .35); }
+        .cmdpad-exclude-list {
+            border: 1px solid #5a5a5a;
+            border-radius: 4px;
+            background: #222;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 4px 6px;
+        }
+        .cmdpad-exclude-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 4px;
+            font-size: 12px;
+            color: #ddd;
+            cursor: pointer;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            border-radius: 3px;
+            pointer-events: auto;
+            user-select: none;
+        }
+        .cmdpad-exclude-item:hover { background: #2e2e2e; }
+        .cmdpad-exclude-item.checked {
+            color: #f3b8ae;
+            background: rgba(224, 83, 61, .14);
+            font-weight: 600;
+        }
+        /* 红色方形勾选框:未选=红边框空方块,选中=填红 + 白勾 */
+        .cmdpad-exclude-check {
+            width: 14px;
+            height: 14px;
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid #e0533d;
+            border-radius: 2px;
+            font-size: 11px;
+            line-height: 1;
+            color: transparent;
+        }
+        .cmdpad-exclude-item.checked .cmdpad-exclude-check {
+            background: #e0533d;
+            color: #fff;
+        }
+        .cmdpad-exclude-empty { padding: 4px; color: #888; font-size: 12px; }
     `],
     template: `
         <div class="cmdpad-header">
@@ -189,8 +279,27 @@ const SIZE_RETRY_MS = 50
         <div class="cmdpad-body">
             <select class="form-control cmdpad-scope" [(ngModel)]="scope">
                 <option value="current">Current terminal</option>
-                <option value="all">All SSH terminals (broadcast)</option>
+                <option *ngIf="broadcastEnabled" value="all">All SSH terminals (broadcast)</option>
             </select>
+            <div *ngIf="scope === 'all'" class="cmdpad-exclude">
+                <button type="button" class="cmdpad-exclude-trigger" (click)="excludeOpen = !excludeOpen">
+                    Exclude terminals ({{ excludedOptions.length }})
+                    <span class="cmdpad-exclude-caret">{{ excludeOpen ? '▲' : '▼' }}</span>
+                </button>
+                <div *ngIf="excludedOptions.length" class="cmdpad-exclude-chips">
+                    <span *ngFor="let opt of excludedOptions; trackBy: trackTab" class="cmdpad-exclude-chip"
+                        title="Click to un-exclude" (click)="toggleExclude(opt.tab)">✕ {{ opt.label }}</span>
+                </div>
+                <div *ngIf="excludeOpen" class="cmdpad-exclude-list">
+                    <div *ngFor="let opt of sshOptions; trackBy: trackTab" class="cmdpad-exclude-item"
+                        role="option" [attr.aria-selected]="isExcluded(opt.tab)"
+                        [class.checked]="isExcluded(opt.tab)" (click)="toggleExclude(opt.tab)">
+                        <span class="cmdpad-exclude-check">{{ isExcluded(opt.tab) ? '✓' : '' }}</span>
+                        <span class="cmdpad-exclude-name">{{ opt.label }}</span>
+                    </div>
+                    <div *ngIf="!sshOptions.length" class="cmdpad-exclude-empty">No SSH terminals</div>
+                </div>
+            </div>
             <textarea [(ngModel)]="text" spellcheck="false"></textarea>
         </div>
         <div class="cmdpad-footer">
@@ -205,13 +314,62 @@ export class CmdPadPanelComponent implements AfterViewInit, OnDestroy {
     text = ''
 
     private _scope: CmdPadScope = 'current'
-    get scope (): CmdPadScope { return this._scope }
+    get scope (): CmdPadScope {
+        // 广播被禁用时强制当作 current(即使 _scope 还是 all,渲染也不显示任何广播 UI)
+        return (this._scope === 'all' && !this.broadcastEnabled) ? 'current' : this._scope
+    }
     set scope (v: CmdPadScope) {
+        // 广播开关关着时不允许选 All
+        if (v === 'all' && !this.broadcastEnabled) v = 'current'
         this._scope = v
         this.applyWarnClass()
     }
 
+    /** 广播是否启用(设置项 enableBroadcast,默认关)。关着时下拉里没有 All 选项。 */
+    get broadcastEnabled (): boolean {
+        return readCmdPadConfig(this.config).enableBroadcast
+    }
+
+    /** 广播实际要发的终端数(SSH 总数 - 已排除数)。 */
+    get broadcastTargetCount (): number {
+        return this.sshOptions.filter(o => !this.excluded.has(o.tab)).length
+    }
+
+    /** 供 exclude 选择的 SSH 终端列表(带 (k/N) 去重显示名)。 */
+    get sshOptions (): { label: string, tab: any }[] {
+        return this.cmdpad.sshTerminalOptions()
+    }
+
+    /** 已排除会话的「显示名 + 终端对象」列表(用于 chips 展示)。 */
+    get excludedOptions (): { label: string, tab: any }[] {
+        return this.sshOptions.filter(o => this.excluded.has(o.tab))
+    }
+
+    /** 勾选排除的 SSH 会话(存终端对象引用)。 */
+    private excluded = new Set<any>()
+    /** 排除下拉是否展开。 */
+    excludeOpen = false
+
+    isExcluded (tab: any): boolean {
+        return this.excluded.has(tab)
+    }
+
+    /** 点击整行/chip 直接翻转排除状态(不依赖原生 checkbox 事件,更可靠)。 */
+    toggleExclude (tab: any): void {
+        if (this.excluded.has(tab)) {
+            this.excluded.delete(tab)
+        } else {
+            this.excluded.add(tab)
+        }
+    }
+
+    /** ngFor 用终端对象作稳定 key,避免每次 CD 重建列表项。 */
+    trackTab (_: number, opt: { label: string, tab: any }): any {
+        return opt.tab
+    }
+
     private tabsSub?: Subscription
+    private configSub?: Subscription
     private unbindDrag?: () => void
     private sizeTimer?: any
     private refreshTimer?: any
@@ -228,7 +386,7 @@ export class CmdPadPanelComponent implements AfterViewInit, OnDestroy {
 
     get targetText (): string {
         if (this.scope === 'all') {
-            return `All SSH terminals — broadcast to ${this.cmdpad.sshTerminalCount()} tab(s) — risky`
+            return `All SSH terminals — broadcast to ${this.broadcastTargetCount} tab(s) — risky`
         }
         return this.cmdpad.terminalLabelFor(this.cmdpad.activeTerminal())
     }
@@ -240,6 +398,14 @@ export class CmdPadPanelComponent implements AfterViewInit, OnDestroy {
         this.applyWarnClass()
         // 标签增删/切换时强制刷新,让 Target 名称/计数确定地实时更新
         this.tabsSub = this.app.tabsChanged$.subscribe(() => this.cd.detectChanges())
+        // 配置变更(如广播开关被关)时:强制回到 current,移除所有广播相关 UI
+        this.configSub = this.config.changed$.subscribe(() => {
+            if (this._scope === 'all' && !this.broadcastEnabled) {
+                this._scope = 'current'
+            }
+            this.applyWarnClass()
+            this.cd.detectChanges()
+        })
         // 打开后短暂轮询刷新 Target:首次打开时会话可能还没连上,标题就绪后尽快显示正确名字
         this.startTargetRefresh()
         setTimeout(() => this.el.nativeElement.querySelector('textarea')?.focus())
@@ -271,7 +437,7 @@ export class CmdPadPanelComponent implements AfterViewInit, OnDestroy {
     /** All 模式给面板容器加 .all-mode:边框描红 + 标题栏红底;current 时移除。 */
     private applyWarnClass (): void {
         const wrapper = this.el.nativeElement.closest('.cmdpad-float') as HTMLElement | null
-        wrapper?.classList.toggle('all-mode', this._scope === 'all')
+        wrapper?.classList.toggle('all-mode', this.scope === 'all')
     }
 
     /** 打开后每 500ms 刷一次 Target;连续两拍值不变就停,最多 6 秒。 */
@@ -297,6 +463,7 @@ export class CmdPadPanelComponent implements AfterViewInit, OnDestroy {
 
     ngOnDestroy (): void {
         this.tabsSub?.unsubscribe()
+        this.configSub?.unsubscribe()
         this.unbindDrag?.()
         clearTimeout(this.sizeTimer)
         this.stopTargetRefresh()
@@ -309,7 +476,7 @@ export class CmdPadPanelComponent implements AfterViewInit, OnDestroy {
             // animation:false,避免在面板之上叠加弹窗时淡入动画不触发、要点一下才出现;
             // setCounts 同步赋值并刷新,让首帧就显示正确的 N/M
             const ref = this.modalService.open(CmdPadConfirmComponent, { centered: true, animation: false })
-            ref.componentInstance.setCounts(this.nonEmptyLineCount(), this.cmdpad.sshTerminalCount())
+            ref.componentInstance.setCounts(this.nonEmptyLineCount(), this.broadcastTargetCount)
             ref.result.then(
                 () => this.doSend(),
                 () => { /* 用户取消,不做任何事 */ },
@@ -325,7 +492,7 @@ export class CmdPadPanelComponent implements AfterViewInit, OnDestroy {
 
     /** 真正发送:执行成功才清空文本框;被禁止(如 current 下当前不是终端)时弹窗提示并保留文本。 */
     private doSend (): void {
-        if (this.cmdpad.execute(this.text, this.scope)) {
+        if (this.cmdpad.execute(this.text, this.scope, this.excluded)) {
             this.text = ''
         } else {
             // 从面板组件里打开(与广播确认框同一条 NgbModal 路径),确保点 Execute 立即弹出

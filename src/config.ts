@@ -7,6 +7,8 @@ export interface CmdPadConfig {
     panelWidth: number
     panelHeight: number
     panelAnchor: PanelAnchor
+    /** 是否允许广播(All/broadcast 选项是否出现在面板下拉里);默认关闭 */
+    enableBroadcast: boolean
 }
 
 export const CMD_PAD_DEFAULT_CONFIG: CmdPadConfig = {
@@ -14,6 +16,7 @@ export const CMD_PAD_DEFAULT_CONFIG: CmdPadConfig = {
     panelWidth: 660,
     panelHeight: 450,
     panelAnchor: 'right',
+    enableBroadcast: false,
 }
 
 export const PANEL_WIDTH_MIN = 280

@@ -34,6 +34,9 @@ Tabby 插件:在 **SSH 终端**的 toolbar(Reconnect 那一行)注入一个 **Cm
   `All SSH terminals — broadcast to N tab(s) — risky`(琥珀调),N 实时跟随 SSH 会话增减。
   - current 模式存在**同名会话**(复制标签)时,显示名自动带 `(k/N)` 序号(按标签条顺序),方便区分。
   **All 模式双重视觉警示**:面板边框描红 + 标题栏红底。
+- **广播开关 + 排除**:设置页可启用广播(默认关);启用后下拉可选 All,选 All 时出现
+  **Exclude terminals** 多选列表(默认不排除任何会话),可手动勾选**不想执行**的 SSH 会话
+  (同名克隆按 `(k/N)` 显示);确认框与 Target 的计数 = SSH 总数 − 已排除数。
 - **广播前二次确认**:All + 非空文本框点 Execute,先弹确认框
   (`Send N command line(s) to ALL M SSH terminals? This cannot be undone.`),Confirm 才发送。
   Current 不弹;空文本不弹也不发送。
@@ -44,6 +47,7 @@ Tabby 插件:在 **SSH 终端**的 toolbar(Reconnect 那一行)注入一个 **Cm
 | 项 | 默认 | 说明 |
 |----|------|------|
 | Enable CmdPad button | 勾选 | 控制按钮显隐,**即时生效**(已打开的终端立刻补回/移除按钮) |
+| Enable broadcast (All SSH terminals) | 未勾选 | 控制面板下拉里是否出现广播选项;关闭时只能发到当前终端 |
 | Panel width (px) | 660 | 范围 280–1200,步长 10 |
 | Panel height (px) | 450 | 范围 200–900,步长 10 |
 | Panel position | Right center | 右中 / 左中 / 正中 |

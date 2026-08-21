@@ -1,6 +1,6 @@
 # CmdPad 插件需求说明(Tabby 终端)— 当前实现版
 
-> 本文档是 CmdPad 插件(v2,0.2.x)的**最终需求/规格**,基于开发与踩坑后的实际行为整理,供后续维护与迭代参考。
+> 本文档是 CmdPad 插件(v2,0.3.x)的**最终需求/规格**,基于开发与踩坑后的实际行为整理,供后续维护与迭代参考。
 > 项目目录:`D:\CmdPad\new-CmdPad`;目标环境:Tabby 1.0.235(Electron,Angular 15);依赖 `tabby-core` / `tabby-terminal` / `tabby-settings` 1.0.231-nightly.0。
 
 ## 1. 目标
@@ -41,13 +41,16 @@
 - 实时刷新:订阅 `tabsChanged$`;打开后短暂轮询(会话连上后尽快显示正确终端名)。
 
 ### 2.5 广播前确认
+- **广播开关(0.3.0 新增)**:设置页 **Enable broadcast** 默认**关**;关着时面板下拉里**没有 All 选项**(只能 Current),设置里也不涉及 exclude。
+- **Exclude terminals(0.3.0 新增)**:选 All 后出现多选列表,列出所有 SSH 终端(同名克隆按 `(k/N)` 显示),默认不排除任何会话;勾选的会话**不执行**广播命令。
 - All 模式 + 文本框非空,点 Execute → 先弹**二次确认框**(`animation:false` 保证立即弹出)。
-- 确认框显示行数 N 与终端数 M:`Send N command line(s) to ALL M SSH terminals? This cannot be undone.`(打开时同步赋值并刷新,首帧即正确,不闪 0/0)。
+- 确认框显示行数 N 与终端数 M:`Send N command line(s) to ALL M SSH terminals? This cannot be undone.`;**M = SSH 总数 − 已排除数**。
 - 点 **Confirm broadcast** 才发送;点 **Cancel / ×** 不发送。
 - Current 模式不弹确认;All + 空文本也不弹。
 
 ### 2.6 设置项(设置页)
 - **Enable CmdPad button**:勾选框,默认勾选,控制按钮显隐,即时生效。
+- **Enable broadcast (All SSH terminals)**:勾选框,默认**不勾选**;控制面板下拉里是否出现广播选项(0.3.0 新增)。
 - **Panel width (px)** / **Panel height (px)**:默认 660 / 450,步长 10,范围 280–1200 / 200–900;留空回退默认。
 - **Panel position**:右中 / 左中 / 正中,默认右中。
 - **设置变更自动保存**(改动防抖 500ms 后 `save()`,组件销毁时兜底立即保存),重启后保留。

@@ -77,6 +77,13 @@ export class CmdPadService {
         return this.allTerminals().filter(t => (t as any).sshSession).length
     }
 
+    /** 所有 SSH 终端的「显示名 + 终端对象」列表,供广播时的 exclude 多选。 */
+    sshTerminalOptions (): { label: string, tab: any }[] {
+        return this.allTerminals()
+            .filter(t => (t as any).sshSession)
+            .map(t => ({ label: this.terminalLabelFor(t as any), tab: t }))
+    }
+
     /** 终端的显示名;存在同名会话(复制标签)时按标签顺序追加 (k/N),方便区分。 */
     terminalLabelFor (tab: BaseTerminalTabComponent<any> | null): string {
         const base = terminalLabel(tab)
@@ -104,13 +111,14 @@ export class CmdPadService {
     }
 
     /** 执行:每行作为一条命令(行尾补 \r 模拟回车)。current 跟随激活终端,all 广播给全部 SSH。 */
-    execute (text: string, scope: CmdPadScope): boolean {
+    execute (text: string, scope: CmdPadScope, exclude?: Set<any>): boolean {
         if (!text.trim()) return false
         const payload = text.replace(/\r\n?/g, '\n').replace(/\n/g, '\r') + '\r'
         if (scope === 'all') {
             for (const tab of this.allTerminals()) {
                 const t: any = tab
-                if (t.sshSession) this.sendToTab(t, payload)
+                // 跳过被排除的 SSH 会话(exclude 为面板里手动勾选的终端)
+                if (t.sshSession && !exclude?.has(tab)) this.sendToTab(t, payload)
             }
             return true
         }

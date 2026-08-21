@@ -26,6 +26,20 @@ const SAVE_DEBOUNCE_MS = 500
             </p>
         </div>
         <div class="form-group">
+            <label class="d-flex align-items-center gap-2" style="cursor:pointer">
+                <input type="checkbox"
+                       [(ngModel)]="cfg.enableBroadcast"
+                       (ngModelChange)="onChange()">
+                <span>Enable broadcast (All SSH terminals)</span>
+            </label>
+            <p class="text-muted small mt-2 mb-0">
+                When enabled, the <strong>All SSH terminals (broadcast)</strong> option
+                appears in the CmdPad panel's scope dropdown, allowing commands to be sent
+                to every SSH terminal at once. When disabled, only
+                <strong>Current terminal</strong> is available.
+            </p>
+        </div>
+        <div class="form-group">
             <label>Panel width (px)</label>
             <input type="number" class="form-control"
                    [(ngModel)]="cfg.panelWidth"
